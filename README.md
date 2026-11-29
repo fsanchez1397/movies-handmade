@@ -24,13 +24,13 @@ Open http://localhost:5173.
 
 ## Features
 
-**Year filter with an in-memory cache.** Picking a year loads that year's movies from TMDB on the server. Results are cached in memory for 1 hour, so switching back to a year you already viewed is instant and doesn't call TMDB again.
+**1. Year filter with an in-memory cache.** Picking a year loads that year's movies from TMDB on the server. Results are cached in memory for 1 hour, so switching back to a year you already viewed is instant and doesn't call TMDB again.
 
-**Jev match ratings.** Type or speak (🎤) what kind of movie you like. The server sends your request and each movie's title and description to Jev (TypeSafe AI) in one call. Jev rates how well each movie fits, and every card gets a custom "92% match" badge. The grid then sorts by "Best match". Changing the year clears the ratings.
+**2. Jev match ratings.** Type or speak (🎤) what kind of movie you like. The server sends your request and each movie's title and description to Jev (TypeSafe AI) in one call. Jev rates how well each movie fits, and every card gets a custom "92% match" badge. The grid then sorts by "Best match". Changing the year clears the ratings.
 
-**Accessible trailer player.** The trailer opens in a native `<dialog>`: focus moves into it, Esc closes it, the page behind can't be reached with the keyboard, and focus returns to the button that opened it. Closing it stops the video.
+**3. Accessible trailer player.** The trailer opens in a native `<dialog>`: focus moves into it, Esc closes it, the page behind can't be reached with the keyboard, and focus returns to the button that opened it. Closing it stops the video.
 
-**API keys stay on the server.** TMDB and Jev are only called from route loaders, actions and `.server.ts` files, so neither key is ever sent to the browser.
+**4. API keys stay on the server.** TMDB and Jev are only called from route loaders, actions and `.server.ts` files, so neither key is ever sent to the browser.
 
 ## Key files
 
