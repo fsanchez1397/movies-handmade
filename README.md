@@ -1,87 +1,42 @@
-# Welcome to React Router!
+# Movies Handmade
 
-A modern, production-ready template for building full-stack React applications using React Router.
+Browse popular movies by year, watch trailers, and tell Jev what kind of movie you like to rank the list.
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/remix-run/react-router-templates/tree/main/default)
+Built with React Router (framework mode, SSR), TypeScript and Tailwind.
 
-## Features
+## Run it
 
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
-- 🔒 TypeScript by default
-- 🎉 TailwindCSS for styling
-- 📖 [React Router docs](https://reactrouter.com/)
+Copy `example.env` to `.env` and fill in both keys:
 
-## Getting Started
+```
+TMDB_API_KEY=your_tmdb_key
+TYPESAFE_API_KEY=your_typesafe_key
+```
 
-### Installation
-
-Install the dependencies:
+Then:
 
 ```bash
 npm install
-```
-
-### Development
-
-Start the development server with HMR:
-
-```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+Open http://localhost:5173.
 
-## Building for Production
+## Features
 
-Create a production build:
+**Year filter with an in-memory cache.** Picking a year loads that year's movies from TMDB on the server. Results are cached in memory for 1 hour, so switching back to a year you already viewed is instant and doesn't call TMDB again.
 
-```bash
-npm run build
-```
+**Jev match ratings.** Type or speak (🎤) what kind of movie you like. The server sends your request and each movie's title and description to Jev (TypeSafe AI) in one call. Jev rates how well each movie fits, and every card gets a custom "92% match" badge. The grid then sorts by "Best match". Changing the year clears the ratings.
 
-## Deployment
+**Accessible trailer player.** The trailer opens in a native `<dialog>`: focus moves into it, Esc closes it, the page behind can't be reached with the keyboard, and focus returns to the button that opened it. Closing it stops the video.
 
-### Docker Deployment
+**API keys stay on the server.** TMDB and Jev are only called from route loaders, actions and `.server.ts` files, so neither key is ever sent to the browser.
 
-To build and run using Docker:
+## Key files
 
-```bash
-docker build -t my-app .
-
-# Run the container
-docker run -p 3000:3000 my-app
-```
-
-The containerized application can be deployed to any platform that supports Docker, including:
-
-- AWS ECS
-- Google Cloud Run
-- Azure Container Apps
-- Digital Ocean App Platform
-- Fly.io
-- Railway
-
-### DIY Deployment
-
-If you're familiar with deploying Node applications, the built-in app server is production-ready.
-
-Make sure to deploy the output of `npm run build`
-
-```
-├── package.json
-├── package-lock.json (or pnpm-lock.yaml, or bun.lockb)
-├── build/
-│   ├── client/    # Static assets
-│   └── server/    # Server-side code
-```
-
-## Styling
-
-This template comes with [Tailwind CSS](https://tailwindcss.com/) already configured for a simple default starting experience. You can use whatever CSS framework you prefer.
-
----
-
-Built with ❤️ using React Router.
+- `app/routes/home.tsx`: loads movies for the selected year, with the in-memory cache
+- `app/routes/api.recommend.ts`: `POST /api/recommend`, validates the request and returns Jev's ratings
+- `app/movies/jev.server.ts`: the Jev call and the rating rubric
+- `app/routes/api.trailer.ts`: finds a movie's YouTube trailer (cached for a day)
+- `app/movies/card.tsx`: movie card, match badge and the trailer dialog
+- `app/welcome/welcome.tsx`: page layout, year filter, sorting and the match bar
