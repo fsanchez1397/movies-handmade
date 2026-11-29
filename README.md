@@ -30,7 +30,9 @@ Open http://localhost:5173.
 
 **3. Accessible trailer player.** The trailer opens in a native `<dialog>`: focus moves into it, Esc closes it, the page behind can't be reached with the keyboard, and focus returns to the button that opened it. Closing it stops the video.
 
-**4. API keys stay on the server.** TMDB and Jev are only called from route loaders, actions and `.server.ts` files, so neither key is ever sent to the browser.
+**4. Loading states.** If a new year takes more than 200 ms to load, each card is replaced by a placeholder of the same shape (image, title, date, genres, description, button) with a soft shimmer sweeping across it. Each movie image also shows a shimmer until it downloads, then fades in. People with "reduce motion" turned on see still placeholders.
+
+**5. API keys stay on the server.** TMDB and Jev are only called from route loaders, actions and `.server.ts` files, so neither key is ever sent to the browser.
 
 ## Key files
 

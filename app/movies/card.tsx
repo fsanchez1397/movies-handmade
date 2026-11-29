@@ -1,4 +1,4 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useFetcher } from "react-router"
 import type { movie } from "./types"
 import type { loader as trailerLoader } from "~/routes/api.trailer"
@@ -13,6 +13,12 @@ export const Card = ({id, poster_path, backdrop_path, title, overview, release_d
     const trailer = useFetcher<typeof trailerLoader>()
     const [open, setOpen] = useState(false)
     const dialogRef = useRef<HTMLDialogElement>(null)
+
+    // Image fades in once it has downloaded; a shimmer shows until then.
+    // The image can finish before React hydrates (onLoad already fired), so also check .complete.
+    const imgRef = useRef<HTMLImageElement>(null)
+    const [imgLoaded, setImgLoaded] = useState(false)
+    useEffect(() => { if (imgRef.current?.complete) setImgLoaded(true) }, [])
 
     const openTrailer = () => {
       setOpen(true) // renders the video inside the dialog
@@ -30,11 +36,15 @@ export const Card = ({id, poster_path, backdrop_path, title, overview, release_d
       <div className="group flex h-full flex-col overflow-hidden rounded-2xl bg-zinc-900 text-white shadow-lg ring-1 ring-transparent transition duration-200 hover:shadow-xl hover:ring-white/20 motion-safe:hover:-translate-y-1">
         <div className="relative overflow-hidden">
           {/* 16:9 backdrop keeps cards short. No backdrop → top of the poster, cropped to the same box */}
+          {(backdrop_path || poster_path) && !imgLoaded && <div aria-hidden className="skeleton absolute inset-0" />}
           {backdrop_path || poster_path ? (
             <img
+              ref={imgRef}
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgLoaded(true)}
               src={backdrop_path ? `https://image.tmdb.org/t/p/w780${backdrop_path}` : `https://image.tmdb.org/t/p/w500${poster_path}`}
               alt={`${title} still`}
-              className="aspect-video w-full object-cover object-top transition-transform duration-300 motion-safe:group-hover:scale-105"
+              className={`aspect-video w-full object-cover object-top transition duration-500 motion-safe:group-hover:scale-105 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
             />
           ) : (
             <div className="flex aspect-video w-full items-center justify-center bg-zinc-800 text-sm text-zinc-500">No image</div>
@@ -118,3 +128,27 @@ export const Card = ({id, poster_path, backdrop_path, title, overview, release_d
       </>
     )
 }
+
+// Same shape as a Card, with shimmering blocks for each piece. Shown while a new year loads.
+export const CardSkeleton = () => (
+  <div aria-hidden className="flex h-full flex-col overflow-hidden rounded-2xl bg-zinc-900 shadow-lg">
+    <div className="skeleton aspect-video w-full" />
+    <div className="flex flex-1 flex-col p-3">
+      <div className="skeleton h-3 w-12 rounded" />{/* id */}
+      <div className="mt-2 min-h-14 space-y-2">{/* title, 2 lines */}
+        <div className="skeleton h-5 w-11/12 rounded" />
+        <div className="skeleton h-5 w-2/3 rounded" />
+      </div>
+      <div className="skeleton h-4 w-24 rounded" />{/* date */}
+      <div className="mt-2 flex h-6 gap-1.5">{/* genres */}
+        <div className="skeleton h-5 w-16 rounded-full" />
+        <div className="skeleton h-5 w-14 rounded-full" />
+      </div>
+      <div className="mt-2 mb-3 min-h-10 space-y-2">{/* overview, 2 lines */}
+        <div className="skeleton h-3.5 w-full rounded" />
+        <div className="skeleton h-3.5 w-4/5 rounded" />
+      </div>
+      <div className="skeleton mt-auto h-9 w-full rounded-lg" />{/* trailer button */}
+    </div>
+  </div>
+)

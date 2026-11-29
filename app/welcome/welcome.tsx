@@ -1,7 +1,7 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useNavigation, useSearchParams } from "react-router";
 import type { movie } from "~/movies/types";
-import { Card } from "~/movies/card";
+import { Card, CardSkeleton } from "~/movies/card";
 import { SORT_LABELS, sortMovies, type SortKey } from "~/movies/sorts";
 import { MatchBar } from "~/movies/MatchBar";
 
@@ -30,6 +30,15 @@ function PillSelect({ label, value, onChange, children }: { label: string, value
 export function Welcome({movies, genreNames, year}: {movies: movie[], genreNames: Record<number, string>, year: number}) {
   const [, setSearchParams] = useSearchParams()
   const loading = useNavigation().state === "loading"
+
+  // Only swap in skeleton cards if loading takes longer than 200 ms,
+  // so a quick (cached) year change doesn't flash placeholders
+  const [showSkeletons, setShowSkeletons] = useState(false)
+  useEffect(() => {
+    if (!loading) return setShowSkeletons(false)
+    const t = setTimeout(() => setShowSkeletons(true), 200)
+    return () => clearTimeout(t)
+  }, [loading])
 
   // Sort lives in React state: changing it re-renders instantly, no request to the server
   const [sort, setSort] = useState<SortKey>("popular")
@@ -76,10 +85,15 @@ export function Welcome({movies, genreNames, year}: {movies: movie[], genreNames
 
       <MatchBar movies={movies} onScores={onScores} />
 
-      {movies.length === 0 ? (
+      {showSkeletons ? (
+        // Slow load: placeholder cards with a shimmer, same grid and card shape as the real ones
+        <main aria-busy="true" aria-label="Loading movies" className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: Math.min(movies.length, 20) || 8 }, (_, i) => <CardSkeleton key={i} />)}
+        </main>
+      ) : movies.length === 0 ? (
         <p className="mt-16 text-center text-zinc-400">No movies found for {year}.</p>
       ) : (
-        // Dim the grid while new results load so the change feels responsive
+        // Dim the grid during the first 200 ms of a load so the change feels responsive
         <main className={`mt-6 grid grid-cols-1 gap-6 transition-opacity sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 ${loading ? "opacity-50" : ""}`}>
 {sortedMovies.map((m) => (
   <Card
