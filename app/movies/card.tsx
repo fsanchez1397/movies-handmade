@@ -9,7 +9,7 @@ const MAX_GENRES = 2
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
 
-export const Card = ({id, poster_path, backdrop_path, title, overview, release_date, vote_average, vote_count, genres}: movie & { genres: string[] }) => {
+export const Card = ({id, poster_path, backdrop_path, title, overview, release_date, vote_average, vote_count, genres, matchPct}: movie & { genres: string[], matchPct?: number }) => {
     const trailer = useFetcher<typeof trailerLoader>()
     const [open, setOpen] = useState(false)
     const dialogRef = useRef<HTMLDialogElement>(null)
@@ -47,6 +47,12 @@ export const Card = ({id, poster_path, backdrop_path, title, overview, release_d
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/90 pl-1 text-xl text-black shadow-lg">▶</span>
           </button>
+          {/* Jev match score, only after the viewer asks */}
+          {matchPct !== undefined && (
+            <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-emerald-500/90 px-2.5 py-1 text-xs font-semibold text-black">
+              {matchPct}% match
+            </span>
+          )}
           {vote_count > 0 && (
             <span className="pointer-events-none absolute top-3 right-3 rounded-full bg-black/75 px-2.5 py-1 text-xs font-semibold">
               ★ {vote_average.toFixed(1)} <span className="font-normal text-zinc-400">({vote_count})</span>

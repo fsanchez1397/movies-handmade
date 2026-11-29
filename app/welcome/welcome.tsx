@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { useNavigation, useSearchParams } from "react-router";
 import type { movie } from "~/movies/types";
 import { Card } from "~/movies/card";
 import { SORT_LABELS, sortMovies, type SortKey } from "~/movies/sorts";
+import { MatchBar } from "~/movies/MatchBar";
 
 const currentYear = new Date().getFullYear()
 const years = Array.from({ length: 30 }, (_, i) => currentYear - i)
@@ -32,7 +33,19 @@ export function Welcome({movies, genreNames, year}: {movies: movie[], genreNames
 
   // Sort lives in React state: changing it re-renders instantly, no request to the server
   const [sort, setSort] = useState<SortKey>("popular")
-  const sortedMovies = sortMovies(movies, sort)
+
+  // Jev match scores for the movies on screen. Tagged with the year they were made for,
+  // so changing the year clears them.
+  const [scores, setScores] = useState<{ year: number, byId: Record<number, number> } | null>(null)
+  const byId = scores?.year === year ? scores.byId : undefined
+  const onScores = useCallback((next: Record<number, number>) => {
+    setScores({ year, byId: next })
+    setSort("match")
+  }, [year])
+
+  // "Best match" only exists while scores do; otherwise fall back to popularity
+  const activeSort: SortKey = sort === "match" && !byId ? "popular" : sort
+  const sortedMovies = sortMovies(movies, activeSort, byId)
 
   // Changing the year refetches (new URL → loader runs) and goes back to page 1
   const changeYear = (value: string) =>
@@ -53,11 +66,15 @@ export function Welcome({movies, genreNames, year}: {movies: movie[], genreNames
           <PillSelect label="Year" value={year} onChange={changeYear}>
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </PillSelect>
-          <PillSelect label="Sort" value={sort} onChange={(v) => setSort(v as SortKey)}>
-            {Object.entries(SORT_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          <PillSelect label="Sort" value={activeSort} onChange={(v) => setSort(v as SortKey)}>
+            {Object.entries(SORT_LABELS)
+              .filter(([key]) => key !== "match" || byId)
+              .map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </PillSelect>
         </div>
       </div>
+
+      <MatchBar movies={movies} onScores={onScores} />
 
       {movies.length === 0 ? (
         <p className="mt-16 text-center text-zinc-400">No movies found for {year}.</p>
@@ -69,6 +86,7 @@ export function Welcome({movies, genreNames, year}: {movies: movie[], genreNames
     key={m.id}
     {...m}
     genres={m.genre_ids.map((id) => genreNames[id]).filter(Boolean)}
+    matchPct={byId?.[m.id]}
   />
 ))}
         </main>
