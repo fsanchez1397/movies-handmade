@@ -6,6 +6,8 @@ Built with React Router (framework mode, SSR), TypeScript and Tailwind.
 
 ## Run it
 
+Requires Node 22.9 or newer.
+
 Copy `example.env` to `.env` and fill in both keys:
 
 ```
@@ -16,11 +18,12 @@ TYPESAFE_API_KEY=your_typesafe_key
 Then:
 
 ```bash
-npm install
-npm run dev
+npm i && npm start
 ```
 
-Open http://localhost:5173.
+Open http://localhost:3000. `npm start` builds the app and runs the production server.
+
+For development with hot reload, use `npm run dev` (http://localhost:5173).
 
 ## Features
 
